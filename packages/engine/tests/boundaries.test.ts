@@ -334,6 +334,19 @@ describe('term boundaries', () => {
       assert.equal(jieBranchAt(instant), branch, term.name);
     }
   });
+
+  it('every jie term of 2035 switches the month branch at its instant', () => {
+    // Same check for 2035, the twelfth year out: the solver's
+    // day-of-year approximations must not drift the boundary either.
+    const terms = jieTermInstants(2035);
+    assert.equal(terms.length, 12);
+    for (const { term, instant } of terms) {
+      assert.ok(term.branch !== undefined, term.name);
+      const branch = term.branch;
+      assert.equal(jieBranchAt(new Date(instant.getTime() - 1)), (branch + 11) % 12, term.name);
+      assert.equal(jieBranchAt(instant), branch, term.name);
+    }
+  });
 });
 
 describe('baziYearAt', () => {
