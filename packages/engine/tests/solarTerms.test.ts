@@ -29,6 +29,9 @@
  * The 2035 Lichun reference is 00:31 UT on Feb 4 (08:31 Beijing
  * time per the Wikipedia Lichun table; some almanacs list 08:32
  * Beijing time).
+ * The 2036 Lichun reference is 06:19 UT on Feb 4 (14:19 Beijing
+ * time per the Wikipedia Lichun table; some almanacs list 14:20
+ * Beijing time).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -148,6 +151,13 @@ describe('solar terms', () => {
     // Lichun table; some almanacs list 08:32).
     // The 2035 boundary the live demo's year pillar turns on.
     assertCloseTo(lichunInstant(2035), Date.UTC(2035, 1, 4, 0, 31), '2035 Lichun');
+  });
+
+  it('matches the published 2036 Lichun instant', () => {
+    // 立春 2036-02-04 06:19 UTC (14:19 Beijing time per the Wikipedia
+    // Lichun table; some almanacs list 14:20).
+    // The 2036 boundary the live demo's year pillar turns on.
+    assertCloseTo(lichunInstant(2036), Date.UTC(2036, 1, 4, 6, 19), '2036 Lichun');
   });
 
   it('returns the 12 Jie terms of a year in calendar order', () => {
