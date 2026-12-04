@@ -35,6 +35,9 @@
  * The 2037 Lichun reference is 12:11 UT on Feb 3 (20:11 Beijing
  * time per the selfgazer 2037 calendar computed with Astronomy
  * Engine; other almanacs agree to the minute).
+ * The 2038 Lichun reference is 18:03 UT on Feb 3 (02:03 Beijing
+ * time Feb 4 per the selfgazer 2038 calendar computed with
+ * Astronomy Engine; other almanacs agree to the minute).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -168,6 +171,13 @@ describe('solar terms', () => {
     // 2037 calendar; other almanacs list 20:11 to the minute).
     // The 2037 boundary the live demo's year pillar turns on.
     assertCloseTo(lichunInstant(2037), Date.UTC(2037, 1, 3, 12, 11), '2037 Lichun');
+  });
+
+  it('matches the published 2038 Lichun instant', () => {
+    // 立春 2038-02-03 18:03 UTC (02:03 Beijing time Feb 4 per the
+    // selfgazer 2038 calendar; other almanacs list 02:03 to the
+    // minute). The 2038 boundary the live demo's year pillar turns on.
+    assertCloseTo(lichunInstant(2038), Date.UTC(2038, 1, 3, 18, 3), '2038 Lichun');
   });
 
   it('returns the 12 Jie terms of a year in calendar order', () => {
