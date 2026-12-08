@@ -219,6 +219,21 @@ describe('term boundaries', () => {
     assert.equal(after.year.hanzi, '戊午');
   });
 
+  it('year pillar switches exactly at the 2039 Lichun instant (2039-02-03 23:48 UTC)', () => {
+    const instant = lichunInstant(2039);
+    assert.ok(instant.toISOString().startsWith('2039-02-03T23:48'));
+    // One minute before: still BaZi year 2038 (戊午年).
+    const before = calculateBaZi({
+      date: '2039-02-03', time: '23:47', utcOffsetMinutes: 0,
+    });
+    assert.equal(before.year.hanzi, '戊午');
+    // One minute after the instant's minute: BaZi year 2039 (己未年).
+    const after = calculateBaZi({
+      date: '2039-02-03', time: '23:49', utcOffsetMinutes: 0,
+    });
+    assert.equal(after.year.hanzi, '己未');
+  });
+
   it('month branch switches exactly at the Jingzhe instant (寅 → 卯)', () => {
     const instant = solarTermInstant(2024, 2).instant; // 惊蛰 opens 卯 month
     assert.ok(instant.toISOString().startsWith('2024-03-05T02:16'));
