@@ -41,6 +41,9 @@
  * The 2039 Lichun reference is 23:52 UT on Feb 3 (07:52 Beijing
  * time Feb 4 per the selfgazer 2039 calendar computed with
  * Astronomy Engine; other almanacs agree to the minute).
+ * The 2040 Lichun reference is 05:39 UT on Feb 4 (13:39 Beijing
+ * time per FateBook; fengshui-hacks lists 1:39 PM and thezodiaclore
+ * estimates about 13:40).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -188,6 +191,14 @@ describe('solar terms', () => {
     // selfgazer 2039 calendar; other almanacs list 07:52 to the
     // minute). The 2039 boundary the live demo's year pillar turns on.
     assertCloseTo(lichunInstant(2039), Date.UTC(2039, 1, 3, 23, 52), '2039 Lichun');
+  });
+
+  it('matches the published 2040 Lichun instant', () => {
+    // 立春 2040-02-04 05:39 UTC (13:39 Beijing time per FateBook;
+    // fengshui-hacks lists 1:39 PM and thezodiaclore estimates
+    // about 13:40). The 2040 boundary the live demo's year pillar
+    // turns on.
+    assertCloseTo(lichunInstant(2040), Date.UTC(2040, 1, 4, 5, 39), '2040 Lichun');
   });
 
   it('returns the 12 Jie terms of a year in calendar order', () => {
