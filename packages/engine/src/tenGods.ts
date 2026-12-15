@@ -31,6 +31,12 @@ export const TEN_GOD_INFO: Record<TenGod, { pinyin: string; english: string }> =
  * the "direct/正" variant.
  */
 export function tenGod(dayMaster: number, stem: number): TenGod {
+  if (!Number.isInteger(dayMaster) || dayMaster < 0 || dayMaster > 9) {
+    throw new Error(`Invalid day master '${dayMaster}': must be an integer from 0 to 9.`);
+  }
+  if (!Number.isInteger(stem) || stem < 0 || stem > 9) {
+    throw new Error(`Invalid stem '${stem}': must be an integer from 0 to 9.`);
+  }
   const dm = STEMS[dayMaster];
   const s = STEMS[stem];
   const samePolarity = dm.polarity === s.polarity;

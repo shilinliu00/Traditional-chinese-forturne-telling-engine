@@ -132,6 +132,14 @@ describe('ten gods', () => {
       assert.equal(tenGod(0, stem), expected);
     }
   });
+
+  it('rejects out of range stem indexes with a clear error', () => {
+    // These used to crash on STEMS[stem].polarity with a TypeError.
+    for (const bad of [-1, 10, 0.5, NaN]) {
+      assert.throws(() => tenGod(bad, 0), /Invalid day master/, String(bad));
+      assert.throws(() => tenGod(0, bad), /Invalid stem/, String(bad));
+    }
+  });
 });
 
 describe('input validation', () => {
