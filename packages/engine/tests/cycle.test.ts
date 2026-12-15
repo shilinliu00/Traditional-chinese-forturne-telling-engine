@@ -37,6 +37,16 @@ describe('sexagenary cycle', () => {
     }
   });
 
+  it('rejects out of range stem and branch indexes with a clear error', () => {
+    // These used to crash on STEMS[stem].polarity with a TypeError.
+    for (const stem of [-1, 10, 0.5, NaN]) {
+      assert.throws(() => ganzhiIndex(stem, 0), /Invalid stem/, String(stem));
+    }
+    for (const branch of [-1, 12, 1.5, NaN]) {
+      assert.throws(() => ganzhiIndex(0, branch), /Invalid branch/, String(branch));
+    }
+  });
+
   it('rejects pairs whose polarity does not match', () => {
     assert.throws(() => ganzhiIndex(0, 1), /Invalid pairing/); // 甲丑
     assert.throws(() => ganzhiIndex(1, 0), /Invalid pairing/); // 乙子

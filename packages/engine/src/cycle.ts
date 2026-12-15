@@ -21,6 +21,12 @@ export function branchOf(ganzhiIndex: number): number {
 
 /** Cycle position (0–59) for a stem/branch pair. Throws on invalid pairings. */
 export function ganzhiIndex(stem: number, branch: number): number {
+  if (!Number.isInteger(stem) || stem < 0 || stem > 9) {
+    throw new Error(`Invalid stem '${stem}': must be an integer from 0 to 9.`);
+  }
+  if (!Number.isInteger(branch) || branch < 0 || branch > 11) {
+    throw new Error(`Invalid branch '${branch}': must be an integer from 0 to 11.`);
+  }
   if (STEMS[stem].polarity !== BRANCHES[branch].polarity) {
     const polarity = STEMS[stem].polarity;
     throw new Error(
