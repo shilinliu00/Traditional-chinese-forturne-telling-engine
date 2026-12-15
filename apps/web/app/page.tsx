@@ -340,14 +340,20 @@ export default function Home() {
 
   function handleCopyLink() {
     const lon = longitude.trim();
-    const params = encodeShareParams({
-      date,
-      time,
-      utcOffset: Number(utcOffset),
-      longitude: lon === '' ? undefined : Number(lon),
-      gender,
-      lang,
-    });
+    let params: string;
+    try {
+      params = encodeShareParams({
+        date,
+        time,
+        utcOffset: Number(utcOffset),
+        longitude: lon === '' ? undefined : Number(lon),
+        gender,
+        lang,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return;
+    }
     const link = `${window.location.origin}${window.location.pathname}?${params}`;
     // navigator.clipboard is missing in insecure contexts (plain http);
     // the prompt fallback must not claim the link was copied.

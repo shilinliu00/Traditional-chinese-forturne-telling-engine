@@ -53,9 +53,25 @@ function validLongitude(n: number): boolean {
 
 /**
  * Encode birth params into a query string fragment (without the leading '?').
- * The result is URL-safe and deterministic.
+ * The result is URL-safe and deterministic. Throws on params that
+ * decodeShareParams would reject, so a bad form state fails here instead
+ * of producing a share link that silently falls back to the default form.
  */
 export function encodeShareParams(p: ShareParams): string {
+  if (!validDate(p.date)) throw new Error(`Invalid date '${p.date}', expected a real YYYY-MM-DD date.`);
+  if (!validTime(p.time)) throw new Error(`Invalid time '${p.time}', expected HH:mm.`);
+  if (!validOffset(p.utcOffset)) {
+    throw new Error(`Invalid UTC offset '${p.utcOffset}': must be -12 to 14 in quarter hours.`);
+  }
+  if (p.longitude !== undefined && !validLongitude(p.longitude)) {
+    throw new Error(`Invalid longitude '${p.longitude}': must be a number between -180 and 180.`);
+  }
+  if (p.gender !== 'male' && p.gender !== 'female') {
+    throw new Error(`Invalid gender '${p.gender}': must be 'male' or 'female'.`);
+  }
+  if (p.lang !== 'en' && p.lang !== 'zh') {
+    throw new Error(`Invalid lang '${p.lang}': must be 'en' or 'zh'.`);
+  }
   const q = new URLSearchParams();
   q.set('date', p.date);
   q.set('time', p.time);

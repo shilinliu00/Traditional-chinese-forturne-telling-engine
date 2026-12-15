@@ -111,6 +111,23 @@ describe('share links', () => {
     assert.equal(got?.utcOffset, 8);
   });
 
+  it('encoding rejects params that decoding would reject', () => {
+    // Encode used to happily emit links decodeShareParams returns null for.
+    assert.throws(() => encodeShareParams({ ...SAMPLE, date: '2023-02-29' }), /Invalid date/);
+    assert.throws(() => encodeShareParams({ ...SAMPLE, time: '25:00' }), /Invalid time/);
+    assert.throws(() => encodeShareParams({ ...SAMPLE, utcOffset: 15 }), /Invalid UTC offset/);
+    assert.throws(() => encodeShareParams({ ...SAMPLE, utcOffset: 5.1 }), /Invalid UTC offset/);
+    assert.throws(() => encodeShareParams({ ...SAMPLE, longitude: 181 }), /Invalid longitude/);
+    assert.throws(
+      () => encodeShareParams({ ...SAMPLE, gender: 'x' as ShareParams['gender'] }),
+      /Invalid gender/,
+    );
+    assert.throws(
+      () => encodeShareParams({ ...SAMPLE, lang: 'fr' as ShareParams['lang'] }),
+      /Invalid lang/,
+    );
+  });
+
   it('rejects unknown gender or lang values', () => {    const base = { date: '2000-12-01', time: '07:30', lang: 'en' } as const;
     assert.equal(decodeShareParams(new URLSearchParams({ ...base, gender: 'x' }).toString()), null);
     assert.equal(decodeShareParams(new URLSearchParams({ ...base, gender: 'male', lang: 'fr' }).toString()), null);
