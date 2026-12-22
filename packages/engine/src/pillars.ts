@@ -181,6 +181,12 @@ export function dayPillarIndex(y: number, m: number, d: number): number {
  * Handles the 子时 day rollover at the caller level (see calculateBaZi).
  */
 export function hourPillar(dayStem: number, solarMinutes: number): Pillar {
+  if (!Number.isInteger(dayStem) || dayStem < 0 || dayStem > 9) {
+    throw new Error(`Invalid day stem '${dayStem}': must be an integer from 0 to 9.`);
+  }
+  if (!Number.isFinite(solarMinutes)) {
+    throw new Error(`Invalid solar minutes '${solarMinutes}': must be a finite number.`);
+  }
   const t = mod(Math.floor(solarMinutes), 1440);
   const branch =
     t < 60 || t >= 1380 ? 0 : // 子 23:00–01:00

@@ -585,6 +585,20 @@ describe('late zi hour (晚子时)', () => {
     }
   });
 
+  it('rejects a bad day stem or solar minutes instead of guessing hai hour', () => {
+    // NaN minutes fell through every boundary comparison to 亥, and a day
+    // stem of 10 wrapped through the Five Rats rule to the 甲 row.
+    for (const stem of [-1, 10, 1.5, NaN]) {
+      assert.throws(() => hourPillar(stem, 720), /Invalid day stem/, String(stem));
+    }
+    for (const minutes of [NaN, Infinity, -Infinity]) {
+      assert.throws(() => hourPillar(0, minutes), /Invalid solar minutes/, String(minutes));
+    }
+    // Out of day minutes still wrap, since solar correction can cross midnight.
+    assert.equal(hourPillar(0, 1440).hanzi, hourPillar(0, 0).hanzi);
+    assert.equal(hourPillar(0, -60).hanzi, hourPillar(0, 1380).hanzi);
+  });
+
   it('switches the hour branch at exactly 01:00 (子 → 丑) without rolling the day', () => {
     const zi = calculateBaZi({ date: '2024-01-01', time: '00:59' });
     assert.equal(zi.day.hanzi, '甲子');
