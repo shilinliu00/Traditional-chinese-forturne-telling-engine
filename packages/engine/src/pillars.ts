@@ -172,6 +172,17 @@ export function monthPillarAt(instant: Date): Pillar {
 
 /** 60-cycle index (0 = 甲子) of the day pillar for a Gregorian date. */
 export function dayPillarIndex(y: number, m: number, d: number): number {
+  if (
+    !Number.isInteger(y) ||
+    !Number.isInteger(m) ||
+    !Number.isInteger(d) ||
+    m < 1 ||
+    m > 12 ||
+    d < 1 ||
+    d > daysInMonth(y, m)
+  ) {
+    throw new Error(`Invalid date '${y}-${m}-${d}': not a real calendar date.`);
+  }
   const days = Math.round((Date.UTC(y, m - 1, d) - ANCHOR_MS) / DAY_MS);
   return mod(days, 60);
 }

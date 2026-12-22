@@ -699,6 +699,22 @@ describe('leap-day continuity', () => {
     assert.equal(c.day.branch, idx % 12);
   });
 
+  it('rejects impossible dates instead of rolling into the next month', () => {
+    // Date.UTC rolls overflow forward, so 2023-02-29 used to return the
+    // Mar 1 index and month 13 landed in the following January.
+    for (const [y, m, d] of [
+      [2023, 2, 29],
+      [2024, 13, 1],
+      [2024, 0, 1],
+      [2024, 1, 32],
+      [2024, 4, 31],
+      [2024.5, 1, 1],
+      [2024, 1, NaN],
+    ] as const) {
+      assert.throws(() => dayPillarIndex(y, m, d), /Invalid date/, `${y}-${m}-${d}`);
+    }
+  });
+
   it('rejects Feb 29 in century years not divisible by 400', () => {
     // 1900 and 2100 are not leap years under the Gregorian century rule.
     for (const date of ['1900-02-29', '2100-02-29']) {
