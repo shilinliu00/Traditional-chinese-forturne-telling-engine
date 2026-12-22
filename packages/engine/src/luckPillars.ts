@@ -46,7 +46,13 @@ export interface LuckPillar extends Pillar {
  * 阳男 / 阴女 → forward (顺行); 阴男 / 阳女 → backward (逆行).
  */
 export function luckDirection(yearStem: number, gender: Gender): LuckDirection {
-  const yangYear = STEMS[mod(yearStem, 10)].polarity === 'yang';
+  if (!Number.isInteger(yearStem) || yearStem < 0 || yearStem > 9) {
+    throw new Error(`Invalid year stem '${yearStem}': must be an integer from 0 to 9.`);
+  }
+  if (gender !== 'male' && gender !== 'female') {
+    throw new Error(`Invalid gender '${gender}': must be 'male' or 'female'.`);
+  }
+  const yangYear = STEMS[yearStem].polarity === 'yang';
   const forward = (yangYear && gender === 'male') || (!yangYear && gender === 'female');
   return forward ? 'forward' : 'backward';
 }

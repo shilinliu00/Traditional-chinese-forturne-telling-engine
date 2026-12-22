@@ -20,6 +20,22 @@ describe('luck direction', () => {
     assert.equal(luckDirection(8, 'male'), 'forward'); // 壬 (yang) 男
     assert.equal(luckDirection(9, 'female'), 'forward'); // 癸 (yin) 女
   });
+
+  it('rejects a bad year stem or gender instead of guessing a direction', () => {
+    // Stem 10 used to wrap to 甲 and any unknown gender read as backward,
+    // so a caller bug silently flipped the whole luck pillar sequence.
+    for (const stem of [-1, 10, 1.5, NaN]) {
+      assert.throws(() => luckDirection(stem, 'male'), /Invalid year stem/, String(stem));
+    }
+    assert.throws(
+      () => luckDirection(0, 'x' as never),
+      /Invalid gender/,
+    );
+    assert.throws(
+      () => luckPillars({ date: '2024-06-01', time: '12:00', gender: 'x' as never }),
+      /Invalid gender/,
+    );
+  });
 });
 
 describe('luck pillars', () => {
