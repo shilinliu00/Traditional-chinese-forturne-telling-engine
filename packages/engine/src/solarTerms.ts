@@ -154,8 +154,15 @@ export interface TermInstant {
  * Gregorian `year` containing its nominal occurrence.
  */
 export function solarTermInstant(year: number, index: number): TermInstant {
+  // A fractional year would silently truncate inside Date.UTC and a NaN
+  // year would yield an Invalid Date instant, so reject both up front.
+  if (!Number.isInteger(year)) {
+    throw new Error(`Invalid year '${year}': must be an integer.`);
+  }
+  if (!Number.isInteger(index) || index < 0 || index > 23) {
+    throw new Error(`Invalid solar term index '${index}': must be an integer from 0 to 23.`);
+  }
   const term = SOLAR_TERMS[index];
-  if (!term) throw new Error(`Solar term index out of range: ${index}`);
   const approxJd = jdOfMs(Date.UTC(year, 0, 1)) + APPROX_DAY_OF_YEAR[index];
   return { term, instant: new Date(msOfJd(solveTermInstant(term.longitude, approxJd))) };
 }

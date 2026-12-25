@@ -212,6 +212,19 @@ describe('solar terms', () => {
     }
   });
 
+  it('rejects a fractional or non numeric year and term index', () => {
+    // Date.UTC(2024.5, ...) silently truncates to 2024, and a NaN year
+    // used to return an Invalid Date instead of failing.
+    for (const year of [2024.5, NaN, Infinity]) {
+      assert.throws(() => solarTermInstant(year, 0), /Invalid year/, String(year));
+      assert.throws(() => lichunInstant(year), /Invalid year/, String(year));
+      assert.throws(() => jieTermInstants(year), /Invalid year/, String(year));
+    }
+    for (const index of [-1, 24, 1.5, NaN]) {
+      assert.throws(() => solarTermInstant(2024, index), /Invalid solar term index/, String(index));
+    }
+  });
+
   it('resolves the BaZi month branch from an instant', () => {
     // 2024-06-01 is between Lixia (05-05) and Mangzhong (06-05) → 巳月 (branch 5)
     assert.equal(jieBranchAt(new Date(Date.UTC(2024, 5, 1, 4, 0))), 5);
