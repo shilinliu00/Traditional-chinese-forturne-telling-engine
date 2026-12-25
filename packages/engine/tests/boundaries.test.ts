@@ -5,8 +5,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateBaZi, dayPillarIndex, baziYearAt, hourPillar } from '../src/pillars.ts';
-import { lichunInstant, solarTermInstant, jieBranchAt, jieTermInstants } from '../src/solarTerms.ts';
+import { calculateBaZi, dayPillarIndex, baziYearAt, yearPillarAt, monthPillarAt, hourPillar } from '../src/pillars.ts';
+import { lichunInstant, solarTermInstant, jieBranchAt, jieTermInstants, equationOfTime, equationOfTimeAt } from '../src/solarTerms.ts';
 
 describe('term boundaries', () => {
   it('year pillar switches exactly at the Lichun instant (2024-02-04 08:21 UTC)', () => {
@@ -504,6 +504,18 @@ describe('baziYearAt', () => {
   it('is inclusive exactly at the Lichun instant', () => {
     const instant = lichunInstant(2024);
     assert.equal(baziYearAt(instant), 2024);
+  });
+
+  it('rejects an invalid Date instead of returning NaN', () => {
+    // An Invalid Date used to flow through as a NaN year (or, for
+    // jieBranchAt, whichever branch happened to sort first).
+    const bad = new Date(NaN);
+    assert.throws(() => baziYearAt(bad), /Invalid instant/);
+    assert.throws(() => yearPillarAt(bad), /Invalid instant/);
+    assert.throws(() => monthPillarAt(bad), /Invalid instant/);
+    assert.throws(() => jieBranchAt(bad), /Invalid instant/);
+    assert.throws(() => equationOfTimeAt(bad), /Invalid Julian day/);
+    assert.throws(() => equationOfTime(NaN), /Invalid Julian day/);
   });
 
   it('agrees with the year pillar of calculateBaZi across the boundary', () => {

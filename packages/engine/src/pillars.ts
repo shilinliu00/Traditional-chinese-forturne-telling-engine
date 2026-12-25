@@ -150,6 +150,9 @@ export function birthInstantUtc(input: BirthInput): Date {
 
 /** BaZi year: the Gregorian year whose Lichun instant has already passed. */
 export function baziYearAt(instant: Date): number {
+  if (!Number.isFinite(instant.getTime())) {
+    throw new Error('Invalid instant: must be a valid Date.');
+  }
   const y = instant.getUTCFullYear();
   return instant.getTime() < lichunInstant(y).getTime() ? y - 1 : y;
 }

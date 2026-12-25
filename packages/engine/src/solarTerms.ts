@@ -82,6 +82,9 @@ const cosDeg = (d: number): number => Math.cos(d * DEG);
  * better than 0.01 minute near the present epoch.
  */
 export function equationOfTime(julianDay: number): number {
+  if (!Number.isFinite(julianDay)) {
+    throw new Error(`Invalid Julian day '${julianDay}': must be a finite number.`);
+  }
   const T = (julianDay - 2451545.0) / 36525; // centuries since J2000
   const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T; // mean longitude, °
   const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T; // mean anomaly, °
@@ -187,6 +190,9 @@ export function jieTermInstants(year: number): TermInstant[] {
  * opened by the most recent Jie term at or before the instant.
  */
 export function jieBranchAt(instant: Date): number {
+  if (!Number.isFinite(instant.getTime())) {
+    throw new Error('Invalid instant: must be a valid Date.');
+  }
   const y = instant.getUTCFullYear();
   const all = [...jieTermInstants(y - 1), ...jieTermInstants(y), ...jieTermInstants(y + 1)]
     .sort((a, b) => a.instant.getTime() - b.instant.getTime());
