@@ -9,14 +9,26 @@ import { STEMS, BRANCHES } from './data.ts';
 
 const mod = (n: number, m: number): number => ((n % m) + m) % m;
 
+/**
+ * A cycle position must be a whole number: a fractional or NaN position
+ * would otherwise flow through the mod math and crash later on
+ * STEMS[stem].hanzi, or quietly return a fractional stem index.
+ */
+function checkPosition(ganzhiIndex: number): number {
+  if (!Number.isInteger(ganzhiIndex)) {
+    throw new Error(`Invalid cycle position '${ganzhiIndex}': must be an integer.`);
+  }
+  return ganzhiIndex;
+}
+
 /** Stem index (0–9) for a cycle position. */
 export function stemOf(ganzhiIndex: number): number {
-  return mod(ganzhiIndex, 10);
+  return mod(checkPosition(ganzhiIndex), 10);
 }
 
 /** Branch index (0–11) for a cycle position. */
 export function branchOf(ganzhiIndex: number): number {
-  return mod(ganzhiIndex, 12);
+  return mod(checkPosition(ganzhiIndex), 12);
 }
 
 /** Cycle position (0–59) for a stem/branch pair. Throws on invalid pairings. */

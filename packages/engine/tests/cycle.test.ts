@@ -37,6 +37,16 @@ describe('sexagenary cycle', () => {
     }
   });
 
+  it('rejects fractional and non numeric cycle positions', () => {
+    // ganzhiHanzi(1.5) used to crash on STEMS[1.5].hanzi; stemOf(1.5)
+    // quietly returned 1.5, which is not a stem index at all.
+    for (const pos of [1.5, -0.5, NaN, Infinity]) {
+      assert.throws(() => stemOf(pos), /Invalid cycle position/, String(pos));
+      assert.throws(() => branchOf(pos), /Invalid cycle position/, String(pos));
+      assert.throws(() => ganzhiHanzi(pos), /Invalid cycle position/, String(pos));
+    }
+  });
+
   it('rejects out of range stem and branch indexes with a clear error', () => {
     // These used to crash on STEMS[stem].polarity with a TypeError.
     for (const stem of [-1, 10, 0.5, NaN]) {
