@@ -13,6 +13,7 @@ import {
   dayMasterStrength,
   favorableElements,
   annualPillar,
+  monthlyPillars,
   baziYearAt,
   tenGod,
   nayinOf,
@@ -67,6 +68,8 @@ const STR: Record<Lang, Record<string, string>> = {
     forward: '顺行 forward',
     backward: '逆行 backward',
     annual: 'Annual pillar 流年',
+    monthly: 'Monthly pillars 流月',
+    monthlyNote: 'The twelve flowing months of the inspected year, 寅月 from Lichun through 丑月 from Xiaohan; each month opens at its Jie (节) term.',
     inspectYear: 'Year to inspect',
     pillarYear: 'Year 年柱',
     pillarMonth: 'Month 月柱',
@@ -114,6 +117,8 @@ const STR: Record<Lang, Record<string, string>> = {
     forward: '顺行',
     backward: '逆行',
     annual: '流年',
+    monthly: '流月',
+    monthlyNote: '所查年份的十二个流月，自立春寅月至小寒丑月；每月自其节令开始。',
     inspectYear: '查看年份',
     pillarYear: '年柱',
     pillarMonth: '月柱',
@@ -389,6 +394,7 @@ export default function Home() {
     return Number.isInteger(n) ? n : baziYearAt(new Date());
   })();
   const inspectedAnnual = annualPillar(inspectedYear);
+  const inspectedMonths = monthlyPillars(inspectedYear);
 
   return (
     <>
@@ -558,6 +564,15 @@ export default function Home() {
               ))}
             </p>
             <p className="meta">{t.annualNote}</p>
+            <h3>{t.monthly}</h3>
+            <div className="element-bar">
+              {inspectedMonths.map((mp) => (
+                <span key={mp.hanzi} className="element-chip">
+                  {mp.hanzi} {tenGod(result.chart.dayMaster, mp.stem)}
+                </span>
+              ))}
+            </div>
+            <p className="meta">{t.monthlyNote}</p>
           </div>
 
           <p className="note">{t.pageNote}</p>
