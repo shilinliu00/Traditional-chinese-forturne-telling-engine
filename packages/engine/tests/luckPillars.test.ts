@@ -8,8 +8,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { luckDirection, luckPillars, annualPillar } from '../src/luckPillars.ts';
-import { calculateBaZi, baziYearAt, yearPillarAt } from '../src/pillars.ts';
+import { luckDirection, luckPillars, annualPillar, monthlyPillars } from '../src/luckPillars.ts';
+import { calculateBaZi, baziYearAt, yearPillarAt, monthPillarAt } from '../src/pillars.ts';
 
 describe('luck direction', () => {
   it('阳男/阴女 forward, 阴男/阳女 backward', () => {
@@ -149,5 +149,41 @@ describe('annual pillars', () => {
         );
       }
     }
+  });
+});
+
+describe('monthly pillars', () => {
+  it('lays out the twelve flowing months of a BaZi year', () => {
+    // 2024 is 甲辰; Five Tigers (五虎遁) starts 甲 years at 丙寅.
+    assert.deepEqual(
+      monthlyPillars(2024).map((p) => p.hanzi),
+      ['丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉', '甲戌', '乙亥', '丙子', '丁丑'],
+    );
+    // 2025 is 乙巳; 乙 years start at 戊寅 and end at 己丑.
+    const months2025 = monthlyPillars(2025);
+    assert.equal(months2025.length, 12);
+    assert.equal(months2025[0].hanzi, '戊寅');
+    assert.equal(months2025[11].hanzi, '己丑');
+  });
+
+  it('agrees with monthPillarAt inside the year, lichun to xiaohan', () => {
+    // Just after Lichun 2024 the month pillar is the first flowing month;
+    // mid January 2025 is still the 2024 BaZi year, in its last month.
+    assert.equal(monthPillarAt(new Date('2024-02-10T00:00:00Z')).hanzi, monthlyPillars(2024)[0].hanzi);
+    assert.equal(monthPillarAt(new Date('2024-06-15T00:00:00Z')).hanzi, monthlyPillars(2024)[4].hanzi);
+    assert.equal(monthPillarAt(new Date('2025-01-15T00:00:00Z')).hanzi, monthlyPillars(2024)[11].hanzi);
+  });
+
+  it('years five apart in stem share the same month sequence', () => {
+    // 五虎遁 keys off year stem mod 5: 甲 (2024) and 己 (2029) both start 丙寅.
+    assert.deepEqual(
+      monthlyPillars(2029).map((p) => p.hanzi),
+      monthlyPillars(2024).map((p) => p.hanzi),
+    );
+  });
+
+  it('rejects a non integer year', () => {
+    assert.throws(() => monthlyPillars(2024.5), /must be an integer/);
+    assert.throws(() => monthlyPillars(NaN), /must be an integer/);
   });
 });

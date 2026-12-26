@@ -18,7 +18,8 @@
  * one further, starting 10 years later.
  *
  * Annual pillars (流年): the ganzhi of a Gregorian year, which in BaZi terms
- * begins at that year's Lichun (立春) instant.
+ * begins at that year's Lichun (立春) instant. Monthly pillars (流月) are
+ * the twelve month pillars inside such a year, 寅月 through 丑月.
  */
 import { STEMS } from './data.ts';
 import { jieTermInstants } from './solarTerms.ts';
@@ -109,4 +110,22 @@ export function luckPillars(input: LuckPillarInput, count = 8): LuckPillar[] {
 export function annualPillar(year: number): Pillar {
   if (!Number.isInteger(year)) throw new Error(`year must be an integer, got ${year}.`);
   return makePillar(mod(year - 4, 10), mod(year - 4, 12));
+}
+
+/** Branches in BaZi month order, starting at 寅 (the Lichun month). */
+const MONTH_ORDER = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1];
+
+/**
+ * Monthly pillars (流月) of a BaZi year: the twelve month pillars from
+ * 寅月 (opening at Lichun) through 丑月 (opening at Xiaohan of the next
+ * Gregorian January), in order. Stems follow the Five Tigers rule
+ * (五虎遁) from the year stem, exactly as monthPillarAt resolves a
+ * single instant; this returns the whole year at once so callers can
+ * lay out a flowing year without probing twelve instants.
+ */
+export function monthlyPillars(year: number): Pillar[] {
+  if (!Number.isInteger(year)) throw new Error(`year must be an integer, got ${year}.`);
+  const yearStem = mod(year - 4, 10);
+  const yinMonthStem = mod((yearStem % 5) * 2 + 2, 10); // 五虎遁
+  return MONTH_ORDER.map((branch, i) => makePillar(mod(yinMonthStem + i, 10), branch));
 }
