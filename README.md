@@ -4,7 +4,7 @@ A full-stack BaZi (Four Pillars of Destiny, 四柱八字) chart calculator and i
 
 **Live demo:** https://bazi-calculator-demo.vercel.app (no sign in needed)
 
-Enter a birth date, time, and birthplace → get the complete four-pillar chart (year 年柱, month 月柱, day 日柱, hour 时柱) with hidden stems, Ten Gods (十神), Five Element (五行) analysis, luck pillars (大运), and the current annual pillar (流年) with its twelve monthly pillars (流月).
+Enter a birth date, time, and birthplace → get the complete four-pillar chart (year 年柱, month 月柱, day 日柱, hour 时柱) with hidden stems, Ten Gods (十神), Five Element (五行) analysis, luck pillars (大运), and the current annual pillar (流年) with its twelve monthly pillars (流月) and a daily pillar (流日) picker.
 
 ## Monorepo layout
 
@@ -20,7 +20,7 @@ bazi-calculator/
 │       │   ├── nayin.ts       # NaYin (纳音) elemental sounds of the 60 pairs
 │       │   ├── solarTerms.ts  # Astronomical solar-term instants (sun's ecliptic longitude)
 │       │   ├── pillars.ts     # Year/month/day/hour pillar calculation
-│       │   ├── luckPillars.ts # Luck pillars (大运) + annual/monthly pillars (流年/流月)
+│       │   ├── luckPillars.ts # Luck pillars (大运) + annual/monthly/daily pillars (流年/流月/流日)
 │       │   ├── reading.ts     # Chart readings: Ten Gods, NaYin, hidden-stem gods
 │       │   ├── rules.ts       # Structural rules (合/冲/刑/害/破) with evidence + classical sources
 │       │   ├── strength.ts    # Day Master strength (旺衰) scoring with evidence
@@ -70,6 +70,10 @@ const lucks = luckPillars({ date: '2024-01-01', time: '12:00', gender: 'male' })
 import { monthlyPillars } from './packages/engine/src/index.ts';
 const months2024 = monthlyPillars(2024);
 // → 丙寅 丁卯 戊辰 己巳 庚午 辛未 壬申 癸酉 甲戌 乙亥 丙子 丁丑
+
+// Daily pillar (流日) of a calendar date, in the continuous 60 day cycle
+import { dailyPillar } from './packages/engine/src/index.ts';
+dailyPillar('2024-06-15').hanzi; // → '庚戌'
 
 // Day Master strength (旺衰): 得令/得地/得势 scoring with evidence
 import { dayMasterStrength, favorableElements } from './packages/engine/src/index.ts';
@@ -124,7 +128,7 @@ current form inputs.
 - **Personality mapping (性格)**: `personalityTraits()` tallies the most frequent Ten Gods across the four pillar stems and every hidden stem, with keyword temperaments from the `TEN_GOD_INFO` table; the Day Master strength verdict modulates expression (身旺 → 外放, 身弱 → 内敛, 中和 → 平和). Shown in the web UI.
 - **Structural rules (合/冲/刑/害/破)**: `evaluateRules()` detects 天干五合, 天干相冲, 地支六合, 三合局, 三会方, 半合局 (the 生旺/旺墓 branch pairs of a 三合局, e.g. 申子/子辰半合水局 — a complete triple suppresses its pairs, and a 生/墓 pair without the 旺 branch is not counted), 六冲, 六害, 六破 (子酉破 etc.), and 三刑 (寅巳申/丑戌未 triple punishments, 子卯相刑, 辰午酉亥自刑) across the four pillars; every hit records its evidence (triggering pillars, human-readable factors) and the classical source (《三命通会》), keeping interpretation separate from calculation.
 - **Luck pillars (大运)**: direction from year-stem polarity × gender (阳男/阴女顺行, 阴男/阳女逆行); start age from birth-to-neighboring-Jie days ÷ 3 (三天折合一岁), fractional. Shown in the web UI alongside each pillar's Ten God and NaYin.
-- **Annual pillar (流年)** and **monthly pillars (流月)**: the flowing year's ganzhi (the BaZi year begins at Lichun) and its twelve month pillars from 寅月 through 丑月, stems by the Five Tigers rule. The web UI shows the current year by default and lets you pick any year to inspect its pillar, Ten God, NaYin, hidden stems, and monthly pillars with their Ten Gods.
+- **Annual pillar (流年)**, **monthly pillars (流月)**, and **daily pillar (流日)**: the flowing year's ganzhi (the BaZi year begins at Lichun), its twelve month pillars from 寅月 through 丑月 with stems by the Five Tigers rule, and any calendar date's ganzhi in the continuous 60 day cycle. The web UI shows the current year by default and lets you pick any year to inspect its pillar, Ten God, NaYin, hidden stems, and monthly pillars with their Ten Gods, plus any date for its daily pillar (date only, so no late 子时 rollover).
 
 ## Accuracy notes (honest)
 
@@ -138,9 +142,9 @@ current form inputs.
 - [x] True solar time: longitude correction + equation of time
 - [x] NaYin (纳音) + hidden-stem Ten Gods in chart readings
 - [x] Structural rule evaluation (合/冲/刑/害/破) with evidence factors + classical citations
-- [x] Luck pillars (大运), annual pillars (流年), monthly pillars (流月)
+- [x] Luck pillars (大运), annual pillars (流年), monthly pillars (流月), daily pillars (流日)
 - [x] Interpretation engine: Day Master strength (得令/得地/得势 scoring in `packages/engine/src/strength.ts`), favorable elements (喜用神/忌神 + 调候 in `packages/engine/src/favorable.ts`), personality mapping (top Ten God temperaments in `packages/engine/src/personality.ts`) — all shown in the web UI
 - [x] Next.js web app: chart UI, element-balance visualizations (English UI with hanzi/pinyin labels)
 - [x] Bilingual EN/中文 UI toggle: full STR dictionary in `apps/web/app/page.tsx` covers headings, form labels, and all card body text
 - [x] Shareable chart links: birth inputs encoded as URL query params (`encodeShareParams`/`decodeShareParams` in `packages/engine/src/share.ts` with validation tests), pre-filled + auto-run on load, "Copy share link" button in the web UI
-- [x] Annual pillar year picker in the web UI: inspect any year's 流年 pillar, Ten God, NaYin, hidden stems, and twelve 流月 monthly pillars (defaults to the current BaZi year)
+- [x] Annual pillar year picker in the web UI: inspect any year's 流年 pillar, Ten God, NaYin, hidden stems, and twelve 流月 monthly pillars (defaults to the current BaZi year), plus a 流日 daily pillar date picker (defaults to today)
