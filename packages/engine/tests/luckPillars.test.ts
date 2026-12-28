@@ -8,7 +8,13 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { luckDirection, luckPillars, annualPillar, monthlyPillars } from '../src/luckPillars.ts';
+import {
+  luckDirection,
+  luckPillars,
+  annualPillar,
+  monthlyPillars,
+  dailyPillar,
+} from '../src/luckPillars.ts';
 import { calculateBaZi, baziYearAt, yearPillarAt, monthPillarAt } from '../src/pillars.ts';
 
 describe('luck direction', () => {
@@ -185,5 +191,30 @@ describe('monthly pillars', () => {
   it('rejects a non integer year', () => {
     assert.throws(() => monthlyPillars(2024.5), /must be an integer/);
     assert.throws(() => monthlyPillars(NaN), /must be an integer/);
+  });
+});
+
+describe('daily pillars', () => {
+  it('steps through the 60 day cycle from the verified anchor', () => {
+    assert.equal(dailyPillar('2024-01-01').hanzi, '甲子');
+    assert.equal(dailyPillar('2024-01-02').hanzi, '乙丑');
+    assert.equal(dailyPillar('2023-12-31').hanzi, '癸亥');
+    // 60 days after the anchor the cycle repeats; in leap year 2024
+    // that lands on March 1, so the leap day is counted, not skipped.
+    assert.equal(dailyPillar('2024-02-29').hanzi, '癸亥');
+    assert.equal(dailyPillar('2024-03-01').hanzi, '甲子');
+  });
+
+  it('agrees with the chart day pillar at noon', () => {
+    for (const date of ['1999-12-31', '2000-02-29', '2024-06-15', '2026-12-28']) {
+      const chart = calculateBaZi({ date, time: '12:00', utcOffsetMinutes: 0 });
+      assert.equal(dailyPillar(date).hanzi, chart.day.hanzi, date);
+    }
+  });
+
+  it('rejects malformed and impossible dates', () => {
+    assert.throws(() => dailyPillar('2024/01/01'), /expected YYYY-MM-DD/);
+    assert.throws(() => dailyPillar('2023-02-29'), /not a real calendar date/);
+    assert.throws(() => dailyPillar('2024-13-01'), /not a real calendar date/);
   });
 });

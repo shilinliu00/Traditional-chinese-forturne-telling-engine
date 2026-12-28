@@ -19,11 +19,19 @@
  *
  * Annual pillars (流年): the ganzhi of a Gregorian year, which in BaZi terms
  * begins at that year's Lichun (立春) instant. Monthly pillars (流月) are
- * the twelve month pillars inside such a year, 寅月 through 丑月.
+ * the twelve month pillars inside such a year, 寅月 through 丑月. Daily
+ * pillars (流日) step through the continuous 60 day cycle by calendar date.
  */
 import { STEMS } from './data.ts';
 import { jieTermInstants } from './solarTerms.ts';
-import { birthInstantUtc, calculateBaZi, makePillar, type BirthInput, type Pillar } from './pillars.ts';
+import {
+  birthInstantUtc,
+  calculateBaZi,
+  dayPillarIndex,
+  makePillar,
+  type BirthInput,
+  type Pillar,
+} from './pillars.ts';
 
 const mod = (n: number, m: number): number => ((n % m) + m) % m;
 const DAY_MS = 86_400_000;
@@ -128,4 +136,18 @@ export function monthlyPillars(year: number): Pillar[] {
   const yearStem = mod(year - 4, 10);
   const yinMonthStem = mod((yearStem % 5) * 2 + 2, 10); // 五虎遁
   return MONTH_ORDER.map((branch, i) => makePillar(mod(yinMonthStem + i, 10), branch));
+}
+
+/**
+ * Daily pillar (流日) for a Gregorian calendar date, 'YYYY-MM-DD': the
+ * ganzhi of that date in the continuous 60 day cycle anchored at
+ * 2024-01-01 = 甲子. Date only, so no late 子时 rollover is applied;
+ * callers with a clock time should use calculateBaZi, whose day pillar
+ * already handles the 23:00 boundary and true solar time.
+ */
+export function dailyPillar(date: string): Pillar {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) throw new Error(`Invalid date '${date}', expected YYYY-MM-DD.`);
+  const index = dayPillarIndex(Number(match[1]), Number(match[2]), Number(match[3]));
+  return makePillar(mod(index, 10), mod(index, 12));
 }
