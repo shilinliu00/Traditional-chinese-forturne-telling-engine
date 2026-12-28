@@ -14,6 +14,7 @@ import {
   favorableElements,
   annualPillar,
   monthlyPillars,
+  dailyPillar,
   baziYearAt,
   tenGod,
   nayinOf,
@@ -70,6 +71,9 @@ const STR: Record<Lang, Record<string, string>> = {
     annual: 'Annual pillar 流年',
     monthly: 'Monthly pillars 流月',
     monthlyNote: 'The twelve flowing months of the inspected year, 寅月 from Lichun through 丑月 from Xiaohan; each month opens at its Jie (节) term.',
+    daily: 'Daily pillar 流日',
+    inspectDate: 'Date to inspect',
+    dailyNote: 'The flowing day follows the continuous 60 day cycle by calendar date; no late 子时 rollover is applied here.',
     inspectYear: 'Year to inspect',
     pillarYear: 'Year 年柱',
     pillarMonth: 'Month 月柱',
@@ -119,6 +123,9 @@ const STR: Record<Lang, Record<string, string>> = {
     annual: '流年',
     monthly: '流月',
     monthlyNote: '所查年份的十二个流月，自立春寅月至小寒丑月；每月自其节令开始。',
+    daily: '流日',
+    inspectDate: '查看日期',
+    dailyNote: '流日按公历日期走六十甲子连续循环；此处不做晚子时换日。',
     inspectYear: '查看年份',
     pillarYear: '年柱',
     pillarMonth: '月柱',
@@ -286,6 +293,11 @@ export default function Home() {
   const [longitude, setLongitude] = useState('120');
   const [gender, setGender] = useState<Gender>('male');
   const [annualYear, setAnnualYear] = useState(String(baziYearAt(new Date())));
+  const [dailyDate, setDailyDate] = useState(() => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  });
   const [result, setResult] = useState<{
     chart: BaZiChart; reading: ChartReading; structure: RuleHit[]; luck: LuckPillar[]; ageYears: number;
     strength: StrengthResult; favorable: FavorableResult; personality: PersonalityTrait[];
@@ -395,6 +407,14 @@ export default function Home() {
   })();
   const inspectedAnnual = annualPillar(inspectedYear);
   const inspectedMonths = monthlyPillars(inspectedYear);
+  // A half typed date in the picker decodes to nothing, not a crash.
+  const inspectedDaily = (() => {
+    try {
+      return dailyPillar(dailyDate);
+    } catch {
+      return null;
+    }
+  })();
 
   return (
     <>
@@ -573,6 +593,38 @@ export default function Home() {
               ))}
             </div>
             <p className="meta">{t.monthlyNote}</p>
+            <h3>{t.daily}</h3>
+            <div className="field" style={{ maxWidth: '12rem' }}>
+              <label>{t.inspectDate}</label>
+              <input
+                type="date"
+                value={dailyDate} onChange={(e) => setDailyDate(e.target.value)}
+              />
+            </div>
+            {inspectedDaily && (
+              <>
+                <p style={{ fontSize: '1.5rem', fontWeight: 700, margin: '0.25rem 0' }}>
+                  {inspectedDaily.hanzi}{' '}
+                  <span style={{ fontSize: '0.9rem', fontWeight: 400, color: 'var(--muted)' }}>
+                    {STEMS[inspectedDaily.stem].pinyin} {BRANCHES[inspectedDaily.branch].pinyin} · {dailyDate}
+                  </span>
+                </p>
+                <p className="meta">
+                  {tenGod(result.chart.dayMaster, inspectedDaily.stem)}{' '}
+                  {TEN_GOD_INFO[tenGod(result.chart.dayMaster, inspectedDaily.stem)].english} {t.vsDayMaster} · 纳音{' '}
+                  {nayinOf(inspectedDaily.stem, inspectedDaily.branch).name}
+                </p>
+                <p className="meta">
+                  藏干{' '}
+                  {BRANCHES[inspectedDaily.branch].hiddenStems.map((s) => (
+                    <span key={s}>
+                      <b>{STEMS[s].hanzi}</b> {tenGod(result.chart.dayMaster, s)}{' '}
+                    </span>
+                  ))}
+                </p>
+              </>
+            )}
+            <p className="meta">{t.dailyNote}</p>
           </div>
 
           <p className="note">{t.pageNote}</p>
